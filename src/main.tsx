@@ -8,6 +8,8 @@ import { base } from "wagmi/chains";
 import CreatePage from "./pages/CreatePage";
 import ReviewPage from "./pages/ReviewPage";
 import RuntimePage from "./pages/RuntimePage";
+import MyAppsPage from "./pages/MyAppsPage";
+import PublishChecklistPage from "./pages/PublishChecklistPage";
 import "./index.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
@@ -22,6 +24,8 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
           <Route path="/" element={<Navigate to="/create" replace />} />
           <Route path="/create" element={<CreatePage />} />
           <Route path="/review" element={<ReviewPage />} />
+          <Route path="/my-apps" element={<MyAppsPage />} />
+          <Route path="/publish" element={<PublishChecklistPage />} />
           <Route path="/app/:slug" element={<RuntimePage />} />
         </Routes>
       </BrowserRouter>

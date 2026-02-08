@@ -1,9 +1,10 @@
 // file: src/pages/RuntimePage.tsx
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams, Link } from "react-router-dom";
 import { useMiniKit, useOpenUrl } from "@coinbase/onchainkit/minikit";
 import { decodeConfig, encodeConfig, type AppConfig } from "../lib/config";
 import { loadConfig, saveConfig } from "../lib/slug";
+import { upsertIndex } from "../lib/appsIndex";
 
 const EMBED_TIMEOUT_MS = 3500;
 
@@ -34,11 +35,13 @@ export default function RuntimePage() {
   }, [setFrameReady]);
 
   useEffect(() => {
+    // If arrived via portable link (?c=...), persist and clean URL. Also index it.
     if (!slug || !encodedFromUrl) return;
     const parsed = decodeConfig(encodedFromUrl);
     if (!parsed) return;
 
     saveConfig(slug, encodedFromUrl);
+    upsertIndex(slug, encodedFromUrl);
 
     const clean = new URL(window.location.href);
     clean.search = "";
@@ -46,14 +49,11 @@ export default function RuntimePage() {
   }, [slug, encodedFromUrl]);
 
   useEffect(() => {
-    // best-effort: if iframe doesn't load quickly, show overlay
     setIframeLoaded(false);
     setShowEmbedBlocked(false);
 
     if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
-    timeoutRef.current = window.setTimeout(() => {
-      setShowEmbedBlocked(true);
-    }, EMBED_TIMEOUT_MS);
+    timeoutRef.current = window.setTimeout(() => setShowEmbedBlocked(true), EMBED_TIMEOUT_MS);
 
     return () => {
       if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
@@ -66,7 +66,7 @@ export default function RuntimePage() {
 
     const shareUrl = new URL(window.location.href);
     shareUrl.pathname = `/app/${slug}`;
-    shareUrl.search = `?c=${encoded}`;
+    shareUrl.search = `?c=${encoded}`; // portable
     await navigator.clipboard.writeText(shareUrl.toString());
 
     setCopied(true);
@@ -91,6 +91,21 @@ export default function RuntimePage() {
           </div>
 
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "flex-end" }}>
+            <Link
+              to="/my-apps"
+              style={{
+                padding: "10px 12px",
+                borderRadius: 12,
+                border: "1px solid #e5e7eb",
+                background: "white",
+                textDecoration: "none",
+                color: "black",
+                fontWeight: 800,
+              }}
+            >
+              My Apps
+            </Link>
+
             <button
               onClick={() => nav(`/create?c=${encoded}`)}
               style={{
@@ -99,7 +114,7 @@ export default function RuntimePage() {
                 border: "1px solid #e5e7eb",
                 background: "white",
                 cursor: "pointer",
-                fontWeight: 700,
+                fontWeight: 800,
               }}
             >
               Edit
@@ -113,7 +128,7 @@ export default function RuntimePage() {
                 border: "1px solid #e5e7eb",
                 background: "white",
                 cursor: "pointer",
-                fontWeight: 700,
+                fontWeight: 800,
               }}
             >
               Open
@@ -128,7 +143,7 @@ export default function RuntimePage() {
                 background: "black",
                 color: "white",
                 cursor: "pointer",
-                fontWeight: 800,
+                fontWeight: 900,
               }}
             >
               {copied ? "Copied ✅" : "Share"}
@@ -137,7 +152,8 @@ export default function RuntimePage() {
         </div>
 
         <div style={{ marginTop: 8, fontSize: 12, opacity: 0.7 }}>
-          Tip: If the site blocks embedding, use <b>Open</b>.
+          Tip: If the site blocks embedding, use <b>Open</b>. Need help publishing?{" "}
+          <Link to="/publish">Publish checklist</Link>
         </div>
       </header>
 
@@ -158,23 +174,14 @@ export default function RuntimePage() {
         />
 
         {!iframeLoaded && !showEmbedBlocked ? (
-          <div style={overlayStyle}>
-            <div style={overlayCardStyle}>
-              <div style={{ fontWeight: 800, fontSize: 14 }}>Loading your site…</div>
-              <div style={{ marginTop: 6, fontSize: 12, opacity: 0.75 }}>
-                If it doesn’t load soon, it may block embedding.
-              </div>
-            </div>
-          </div>
+          <Overlay title="Loading your site…" body="If it doesn’t load soon, it may block embedding." />
         ) : null}
 
         {showEmbedBlocked ? (
-          <div style={overlayStyle}>
-            <div style={overlayCardStyle}>
-              <div style={{ fontWeight: 900, fontSize: 14 }}>Embedding blocked</div>
-              <div style={{ marginTop: 6, fontSize: 12, opacity: 0.8, lineHeight: 1.35 }}>
-                Some websites prevent being shown inside other apps. You can still open it safely inside Base.
-              </div>
+          <Overlay
+            title="Embedding blocked"
+            body="Some sites prevent being shown inside other apps. You can still open it safely inside Base."
+            actions={
               <div style={{ display: "flex", gap: 10, marginTop: 12, flexWrap: "wrap" }}>
                 <button
                   onClick={() => openUrl?.(config.url)}
@@ -185,7 +192,7 @@ export default function RuntimePage() {
                     background: "black",
                     color: "white",
                     cursor: "pointer",
-                    fontWeight: 800,
+                    fontWeight: 900,
                   }}
                 >
                   Open site
@@ -194,7 +201,6 @@ export default function RuntimePage() {
                   onClick={() => {
                     setShowEmbedBlocked(false);
                     setIframeLoaded(false);
-                    // restart timer
                     if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
                     timeoutRef.current = window.setTimeout(() => setShowEmbedBlocked(true), EMBED_TIMEOUT_MS);
                   }}
@@ -204,33 +210,45 @@ export default function RuntimePage() {
                     border: "1px solid #e5e7eb",
                     background: "white",
                     cursor: "pointer",
-                    fontWeight: 800,
+                    fontWeight: 900,
                   }}
                 >
                   Try again
                 </button>
               </div>
-            </div>
-          </div>
+            }
+          />
         ) : null}
       </main>
     </div>
   );
 }
 
-const overlayStyle: React.CSSProperties = {
-  position: "absolute",
-  inset: 0,
-  display: "grid",
-  placeItems: "center",
-  background: "rgba(255,255,255,0.85)",
-};
-
-const overlayCardStyle: React.CSSProperties = {
-  width: "min(420px, 92%)",
-  border: "1px solid #e5e7eb",
-  borderRadius: 16,
-  padding: 14,
-  background: "white",
-  boxShadow: "0 10px 30px rgba(0,0,0,0.08)",
-};
+function Overlay(props: { title: string; body: string; actions?: React.ReactNode }) {
+  return (
+    <div
+      style={{
+        position: "absolute",
+        inset: 0,
+        display: "grid",
+        placeItems: "center",
+        background: "rgba(255,255,255,0.85)",
+      }}
+    >
+      <div
+        style={{
+          width: "min(420px, 92%)",
+          border: "1px solid #e5e7eb",
+          borderRadius: 16,
+          padding: 14,
+          background: "white",
+          boxShadow: "0 10px 30px rgba(0,0,0,0.08)",
+        }}
+      >
+        <div style={{ fontWeight: 900, fontSize: 14 }}>{props.title}</div>
+        <div style={{ marginTop: 6, fontSize: 12, opacity: 0.8, lineHeight: 1.35 }}>{props.body}</div>
+        {props.actions ?? null}
+      </div>
+    </div>
+  );
+}
