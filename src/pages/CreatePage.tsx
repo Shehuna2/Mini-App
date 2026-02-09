@@ -51,11 +51,11 @@ export default function CreatePage() {
   return (
     <div style={ui.page}>
       <div style={ui.card}>
-        <h1 style={ui.h1}>BaseSite</h1>
-        <p style={ui.sub}>Turn your website into a Base Mini App.</p>
+        <h1 style={ui.h1}>MiniApp</h1>
+        <p style={ui.sub}>Turn your website into a Base Mini App in 1 minute.</p>
 
         <div style={ui.field}>
-          <div style={ui.label}>Mini App name</div>
+          <div style={ui.label}>Your App name</div>
           <input style={ui.input} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. My Shop" />
         </div>
 
@@ -110,7 +110,7 @@ export default function CreatePage() {
         </div>
 
         <div style={ui.hint}>
-          Some sites block embedding for security. If your site blocks it, BaseSite will still open it safely inside Base.
+          Some sites block embedding for security. If your site blocks it, MiniApp will still open it safely inside Base.
         </div>
       </div>
     </div>

@@ -68,7 +68,7 @@ export default function ReviewPage() {
         <p style={ui.sub}>Confirm your Mini App details before publishing.</p>
 
         <div style={ui.field}>
-          <div style={ui.label}>Mini App name</div>
+          <div style={ui.label}>Your App name</div>
           <div style={{ fontWeight: 700 }}>{config.name}</div>
         </div>
 

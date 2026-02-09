@@ -30,7 +30,7 @@ No iframe-bypass behavior. HTTPS only.`,
     <div style={{ minHeight: "100vh", padding: 20, fontFamily: "system-ui, sans-serif" }}>
       <h1 style={{ margin: 0, fontSize: 22 }}>Publish checklist</h1>
       <div style={{ marginTop: 8, fontSize: 12, opacity: 0.75 }}>
-        Use this after deploying BaseSite.
+        Use this after publishing your mini app.
       </div>
 
       <div style={card}>
