@@ -10,7 +10,7 @@ const EMBED_TIMEOUT_MS = 3500;
 
 export default function RuntimePage() {
   const { setFrameReady } = useMiniKit();
-  const { openUrl } = useOpenUrl();
+  const openUrl = useOpenUrl();
   const nav = useNavigate();
   const { slug = "" } = useParams();
   const [sp] = useSearchParams();

@@ -1,5 +1,5 @@
 // file: src/pages/ReviewPage.tsx
-import React, { useEffect, useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useMiniKit } from "@coinbase/onchainkit/minikit";
 import { decodeConfig, encodeConfig, type AppConfig } from "../lib/config";
@@ -39,6 +39,7 @@ export default function ReviewPage() {
 
   const finalSlug = config.slug ?? slugify(config.name);
   const encoded = encodeConfig({ ...config, slug: finalSlug });
+  
 
   // Slug collision guard (client-side, MVP):
   // If this browser already has a different config stored under the same slug, warn.
@@ -52,10 +53,13 @@ export default function ReviewPage() {
   }
 
   function publishWithNewSlug() {
-    const newSlug = `${finalSlug}-${Math.random().toString(36).slice(2, 6)}`;
-    const reEncoded = encodeConfig({ ...config, slug: newSlug });
-    nav(`/app/${newSlug}?c=${reEncoded}`);
-  }
+  if (!config) return; // <-- add this
+
+  const newSlug = `${finalSlug}-${Math.random().toString(36).slice(2, 6)}`;
+  const reEncoded = encodeConfig({ name: config.name, url: config.url, slug: newSlug });
+  nav(`/app/${newSlug}?c=${reEncoded}`);
+}
+
 
   return (
     <div style={ui.page}>

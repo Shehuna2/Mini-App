@@ -1,5 +1,5 @@
 // file: src/lib/appsIndex.ts
-import { decodeConfig, type AppConfig } from "./config";
+import { decodeConfig } from "./config";
 
 const INDEX_KEY = "basesite:index:v1";
 const APP_PREFIX = "basesite:v1:";

@@ -1,5 +1,5 @@
 // file: src/pages/CreatePage.tsx
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useMiniKit } from "@coinbase/onchainkit/minikit";
 import { decodeConfig, encodeConfig, normalizeHttpsUrl, type AppConfig } from "../lib/config";
